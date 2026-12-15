@@ -1,0 +1,76 @@
+# Coleta de preços 4x por dia, 100% online: GitHub Actions lê o catálogo do Neon e grava as leituras de volta.
+# Grátis em repositório público. O cron do GitHub é em UTC: 09h/15h/21h/01h UTC = 06h/12h/18h/22h em Brasília
+# (minuto 17 porque o início da hora é o horário mais congestionado do Actions).
+name: Coletor de preços
+
+on:
+  schedule:
+    - cron: "17 9,15,21,1 * * *"
+  workflow_dispatch:
+    inputs:
+      categoria:
+        description: "Filtrar por categoria (opcional, ex.: Areia)"
+        required: false
+        default: ""
+      loja:
+        description: "Filtrar por loja (opcional, ex.: Amazon)"
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+  actions: write # só para o passo final que mantém o agendamento ativo
+
+concurrency:
+  group: coletor
+  cancel-in-progress: false
+
+jobs:
+  coletar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: coletor/requirements.txt
+
+      - name: Instalar dependências e o Chromium
+        run: |
+          pip install -r coletor/requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Coletar preços e gravar no Neon
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          FILTRO_CATEGORIA: ${{ inputs.categoria }}
+          FILTRO_LOJA: ${{ inputs.loja }}
+          EVENTO: ${{ github.event_name }}
+        run: |
+          ORIGEM=AGENDADA
+          if [ "$EVENTO" = "workflow_dispatch" ]; then ORIGEM=MANUAL; fi
+          ARGS=(--origem "$ORIGEM")
+          if [ -n "$FILTRO_CATEGORIA" ]; then ARGS+=(--categoria "$FILTRO_CATEGORIA"); fi
+          if [ -n "$FILTRO_LOJA" ]; then ARGS+=(--loja "$FILTRO_LOJA"); fi
+          python -m coletor "${ARGS[@]}"
+
+      - name: Guardar o resumo da coleta (3 dias)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resumo-coleta-${{ github.run_id }}
+          path: coletor/logs/
+          retention-days: 3
+          if-no-files-found: ignore
+
+      # Em repositório público o GitHub desliga os agendamentos após 60 dias sem atividade no repositório.
+      # Reativar o workflow a cada execução evita isso, sem precisar de commits.
+      - name: Manter agendamento ativo
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: gh api -X PUT "repos/$REPO/actions/workflows/coletor.yml/enable" || echo "Não foi possível reativar (sem problema)."

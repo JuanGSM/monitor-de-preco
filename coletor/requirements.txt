@@ -1,0 +1,5 @@
+# Dependências do coletor (instalar a partir da raiz do repositório: pip install -r coletor/requirements.txt)
+requests>=2.31.0
+playwright>=1.48.0
+psycopg[binary]>=3.2
+python-dotenv>=1.0.1

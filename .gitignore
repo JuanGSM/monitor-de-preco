@@ -1,0 +1,31 @@
+# Dependências e builds
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.vercel/
+next-env.d.ts
+*.tsbuildinfo
+
+# Variáveis de ambiente (nunca versionar)
+.env
+.env.*
+!.env.example
+
+# Coletor Python: sessões, saídas e caches
+coletor/perfil_navegador/
+coletor/logs/
+perfil_navegador/
+logs/
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.csv
+*.xlsx
+
+# Sistema / editor
+.DS_Store
+Thumbs.db
+*.log
