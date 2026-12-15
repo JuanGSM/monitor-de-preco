@@ -3,6 +3,8 @@ name: Teste de lojas
 
 on:
   workflow_dispatch:
+  push:
+    branches: [teste-lojas]
 
 permissions:
   contents: read
