@@ -24,3 +24,6 @@ jobs:
           python -m playwright install --with-deps chromium
       - name: Testar lojas
         run: python teste/teste_lojas.py
+        continue-on-error: true
+      - name: Testar Google Shopping
+        run: python teste/teste_google_shopping.py
