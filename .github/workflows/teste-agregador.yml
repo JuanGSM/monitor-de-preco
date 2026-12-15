@@ -1,0 +1,25 @@
+# Teste 3: agregadores de preço (Zoom e Buscapé)
+name: Teste agregador
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [teste-lojas]
+    paths: ["teste/teste_agregador.py", ".github/workflows/teste-agregador.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  agregadores:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+      - run: python teste/teste_agregador.py
