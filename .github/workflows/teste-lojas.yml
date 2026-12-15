@@ -1,0 +1,24 @@
+# Teste de viabilidade: Amazon e Shopee conseguem ser lidas a partir do GitHub Actions, sem login?
+name: Teste de lojas
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  teste:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar Playwright
+        run: |
+          pip install playwright requests
+          python -m playwright install --with-deps chromium
+      - name: Testar lojas
+        run: python teste/teste_lojas.py
