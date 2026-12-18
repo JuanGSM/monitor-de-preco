@@ -13,7 +13,7 @@ export interface Oferta {
 
 export interface Cupom {
   codigo: string;
-  tipo: "fixo" | "percentual";
+  tipo: "fixo" | "percentual" | "frete";
   valor: number;
   minimo: number;
   teto: number | null;
@@ -30,6 +30,8 @@ export interface LojaDaCesta {
   subtotal: number;
   desconto: number;
   cupom: string | null;
+  /** Cupom de frete aplicado, quando ele abateu algo do frete. */
+  cupomFrete: string | null;
   frete: number;
   total: number;
 }
@@ -54,11 +56,25 @@ export function melhorCupom(subtotal: number, cupons: Cupom[]): { desconto: numb
   let desconto = 0;
   let cupom: string | null = null;
   for (const c of cupons) {
-    if (subtotal < c.minimo) continue;
+    if (c.tipo === "frete" || subtotal < c.minimo) continue;
     let d = c.tipo === "percentual" ? arred((subtotal * c.valor) / 100) : Math.min(subtotal, c.valor);
     if (c.tipo === "percentual" && c.teto !== null) d = Math.min(d, c.teto);
     if (d > desconto) {
       desconto = d;
+      cupom = c.codigo;
+    }
+  }
+  return { desconto, cupom };
+}
+
+/** Maior abatimento de frete entre os cupons de frete cujo mínimo foi atingido. */
+export function melhorCupomFrete(subtotal: number, cupons: Cupom[]): { desconto: number; cupom: string | null } {
+  let desconto = 0;
+  let cupom: string | null = null;
+  for (const c of cupons) {
+    if (c.tipo !== "frete" || subtotal < c.minimo) continue;
+    if (c.valor > desconto) {
+      desconto = c.valor;
       cupom = c.codigo;
     }
   }
@@ -103,10 +119,13 @@ export function otimizarCesta(
     for (const [loja, itens] of grupos) {
       const subtotal = arred(itens.reduce((s, i) => s + i.preco, 0));
       const { desconto, cupom } = melhorCupom(subtotal, cupons[loja] ?? []);
-      const frete = estimarFrete(subtotal, fretes[loja]);
+      const freteBase = estimarFrete(subtotal, fretes[loja]);
+      const cf = melhorCupomFrete(subtotal, cupons[loja] ?? []);
+      const frete = arred(Math.max(0, freteBase - cf.desconto));
+      const cupomFrete = freteBase > 0 && cf.desconto > 0 ? cf.cupom : null;
       const t = arred(Math.max(0, subtotal - desconto) + frete);
       total = arred(total + t);
-      lojas.push({ loja, itens, subtotal, desconto, cupom, frete, total: t });
+      lojas.push({ loja, itens, subtotal, desconto, cupom, cupomFrete, frete, total: t });
     }
     lojas.sort((a, b) => b.total - a.total);
     return { total, lojas };

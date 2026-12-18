@@ -55,7 +55,7 @@ export interface CupomRow {
   id: number;
   loja: string;
   codigo: string;
-  tipo: "fixo" | "percentual";
+  tipo: "fixo" | "percentual" | "frete";
   valor: number;
   minimo: number;
   teto: number | null;

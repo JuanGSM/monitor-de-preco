@@ -39,7 +39,7 @@ export default async function Configuracoes() {
                   <tr key={c.id} className={c.ativo ? "" : "text-slate-500"}>
                     <td className="py-1.5 pr-3">{c.loja}</td>
                     <td className="py-1.5 pr-3 font-mono">{c.codigo}</td>
-                    <td className="py-1.5 pr-3">{c.tipo === "percentual" ? `${c.valor}%` : reais(c.valor)}</td>
+                    <td className="py-1.5 pr-3">{c.tipo === "percentual" ? `${c.valor}%` : c.tipo === "frete" ? `Frete − ${reais(c.valor)}` : reais(c.valor)}</td>
                     <td className="py-1.5 pr-3">{reais(c.minimo)}</td>
                     <td className="py-1.5 pr-3">{c.teto ? reais(c.teto) : "—"}</td>
                     <td className="py-1.5">
@@ -67,8 +67,8 @@ export default async function Configuracoes() {
           campos={[
             { nome: "loja", rotulo: "Loja", obrigatorio: true },
             { nome: "codigo", rotulo: "Código", obrigatorio: true },
-            { nome: "tipo", rotulo: "Tipo", tipo: "select", opcoes: [["percentual", "Percentual (%)"], ["fixo", "Valor fixo (R$)"]] },
-            { nome: "valor", rotulo: "Valor", obrigatorio: true },
+            { nome: "tipo", rotulo: "Tipo", tipo: "select", opcoes: [["percentual", "Percentual (%)"], ["fixo", "Valor fixo (R$)"], ["frete", "Desconto no frete (R$)"]] },
+            { nome: "valor", rotulo: "Valor", obrigatorio: true, dica: "No cupom de frete, é quanto abate do frete (use um valor alto para frete grátis)." },
             { nome: "minimo", rotulo: "Compra mínima (R$)", dica: "Deixe vazio para sem mínimo." },
             { nome: "teto", rotulo: "Desconto máximo (R$)", dica: "Só para percentual. Opcional." },
           ]}

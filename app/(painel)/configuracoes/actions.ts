@@ -93,7 +93,7 @@ export async function salvarCupom(_prev: SimplesState, formData: FormData): Prom
   const teto = tetoRaw ? numeroBR(tetoRaw) : null;
   if (!loja || loja.length > 80) return { erro: "Informe a loja." };
   if (!codigo || codigo.length > 40) return { erro: "Informe o código do cupom." };
-  if (tipo !== "fixo" && tipo !== "percentual") return { erro: "Escolha o tipo do cupom." };
+  if (tipo !== "fixo" && tipo !== "percentual" && tipo !== "frete") return { erro: "Escolha o tipo do cupom." };
   if (valor === null || valor <= 0 || (tipo === "percentual" && valor > 100)) return { erro: "Valor inválido." };
   if (minimo === null || minimo < 0) return { erro: "Mínimo inválido." };
   if (tetoRaw && (teto === null || teto <= 0)) return { erro: "Teto inválido." };

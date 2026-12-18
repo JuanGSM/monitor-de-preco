@@ -65,13 +65,17 @@ CREATE TABLE IF NOT EXISTS cupons (
     id      BIGSERIAL PRIMARY KEY,
     loja    TEXT          NOT NULL,
     codigo  TEXT          NOT NULL,
-    tipo    TEXT          NOT NULL CHECK (tipo IN ('fixo', 'percentual')),
+    tipo    TEXT          NOT NULL,
     valor   NUMERIC(10,2) NOT NULL CHECK (valor > 0),
     minimo  NUMERIC(10,2) NOT NULL DEFAULT 0,
     teto    NUMERIC(10,2),
     ativo   BOOLEAN       NOT NULL DEFAULT TRUE,
     UNIQUE (loja, codigo)
 );
+
+-- Tipos: fixo e percentual abatem a compra; frete abate o frete (valor = R$ de abatimento).
+ALTER TABLE cupons DROP CONSTRAINT IF EXISTS cupons_tipo_check;
+ALTER TABLE cupons ADD CONSTRAINT cupons_tipo_check CHECK (tipo IN ('fixo', 'percentual', 'frete'));
 
 CREATE TABLE IF NOT EXISTS fretes (
     loja          TEXT PRIMARY KEY,

@@ -1,8 +1,37 @@
 import Link from "next/link";
+import { avisosDaOferta, temAviso, type RegrasPorLoja } from "@/lib/avisos";
 import { hrefSeguro, pct, quando, reais } from "@/lib/format";
 import type { Situacao } from "@/lib/types";
 
-export function LinhaOferta({ s, tom }: { s: Situacao; tom: "verde" | "vermelho" | "neutro" }) {
+function Avisos({ s, regras }: { s: Situacao; regras: RegrasPorLoja }) {
+  const a = avisosDaOferta(s.loja, s.preco_atual_brl, regras);
+  if (!temAviso(a) && a.faltaParaFreteGratis === null) return null;
+  const selo = "rounded-full px-2 py-0.5 text-xs font-semibold";
+  return (
+    <ul className="mt-1.5 flex flex-wrap gap-1.5" aria-label="Frete e cupons">
+      {a.freteGratis && <li className={`${selo} bg-emerald-100 text-emerald-800`}>Frete grátis</li>}
+      {a.cuponsFrete.map((c) => (
+        <li key={`f-${c.codigo}`} className={`${selo} bg-sky-100 text-sky-900`}>
+          Cupom de frete {c.codigo} (− {reais(c.abatimento)})
+        </li>
+      ))}
+      {a.cuponsCompra.map((c) => (
+        <li key={`c-${c.codigo}`} className={`${selo} bg-amber-100 text-amber-900`}>
+          Cupom {c.codigo}: − {reais(c.desconto)}
+        </li>
+      ))}
+      {!a.freteGratis && a.faltaParaFreteGratis !== null && (
+        <li className="rounded-full bg-slate-100 px-2 py-0.5 text-xs text-slate-700">
+          Faltam {reais(a.faltaParaFreteGratis)} para frete grátis
+        </li>
+      )}
+    </ul>
+  );
+}
+
+export function LinhaOferta({
+  s, tom, regras,
+}: { s: Situacao; tom: "verde" | "vermelho" | "neutro"; regras: RegrasPorLoja }) {
   const href = hrefSeguro(s.link_oferta) ?? hrefSeguro(s.link);
   const cor = tom === "verde" ? "text-emerald-700" : tom === "vermelho" ? "text-red-700" : "text-slate-700";
   return (
@@ -52,6 +81,7 @@ export function LinhaOferta({ s, tom }: { s: Situacao; tom: "verde" | "vermelho"
           </a>
         )}
       </dl>
+      <Avisos s={s} regras={regras} />
     </li>
   );
 }
