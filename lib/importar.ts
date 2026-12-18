@@ -3,7 +3,7 @@ import { validarProduto, numeroBR, type ProdutoInput } from "./validate";
 export interface CupomImport {
   loja: string;
   codigo: string;
-  tipo: "fixo" | "percentual";
+  tipo: "fixo" | "percentual" | "frete";
   valor: number;
   minimo: number;
   teto: number | null;
@@ -65,7 +65,7 @@ export function lerCatalogoAntigo(texto: string): CatalogoImportado {
       for (const c of lista) {
         if (!eObjeto(c)) continue;
         const valor = numeroBR(c.valor);
-        const tipo = c.tipo === "percentual" ? "percentual" : c.tipo === "fixo" ? "fixo" : null;
+        const tipo = c.tipo === "percentual" || c.tipo === "fixo" || c.tipo === "frete" ? c.tipo : null;
         const codigo = String(c.codigo ?? "").trim().slice(0, 40);
         if (!tipo || !codigo || valor === null || valor <= 0) continue;
         const teto = numeroBR(c.teto ?? c.teto_brl);

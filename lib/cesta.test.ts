@@ -121,3 +121,23 @@ describe("otimizarCesta", () => {
     expect(otimizarCesta(ofertas, {}, {}, 3).forcaBruta).toBe(false); // limite configurável
   });
 });
+
+describe("cupom de frete na cesta", () => {
+  const cupons: Record<string, Cupom[]> = {
+    A: [{ codigo: "FRETE20", tipo: "frete", valor: 20, minimo: 40, teto: null }],
+  };
+  const fretes: Record<string, Frete> = { A: { padrao: 15, gratisAcima: 200 } };
+  it("abate o frete sem tocar no desconto da compra", () => {
+    const r = otimizarCesta([o(1, "c1", "A", 50)], cupons, fretes);
+    expect(r.lojas[0].desconto).toBe(0);
+    expect(r.lojas[0].frete).toBe(0);
+    expect(r.lojas[0].cupomFrete).toBe("FRETE20");
+    expect(r.total).toBe(50);
+  });
+  it("não aplica abaixo do mínimo e não conta como cupom de compra", () => {
+    expect(melhorCupom(100, cupons.A).cupom).toBeNull();
+    const r = otimizarCesta([o(1, "c1", "A", 30)], cupons, fretes);
+    expect(r.lojas[0].frete).toBe(15);
+    expect(r.lojas[0].cupomFrete).toBeNull();
+  });
+});

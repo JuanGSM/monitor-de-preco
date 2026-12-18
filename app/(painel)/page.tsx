@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LinhaOferta, Secao } from "@/components/Ofertas";
 import { quando } from "@/lib/format";
-import { listarSituacao, ultimaColeta } from "@/lib/queries";
+import { indexarRegras } from "@/lib/avisos";
+import { listarCupons, listarFretes, listarSituacao, ultimaColeta } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Hoje" };
 export const dynamic = "force-dynamic";
@@ -16,7 +17,10 @@ export default async function Hoje({ searchParams }: { searchParams: Params }) {
   const sp = await searchParams;
   const categoriaParam = typeof sp.categoria === "string" ? sp.categoria : "";
 
-  const [todos, coleta] = await Promise.all([listarSituacao(), ultimaColeta()]);
+  const [todos, coleta, cuponsDb, fretesDb] = await Promise.all([
+    listarSituacao(), ultimaColeta(), listarCupons(), listarFretes(),
+  ]);
+  const regras = indexarRegras(fretesDb, cuponsDb);
   const categorias = [...new Set(todos.map((s) => s.categoria))].sort((a, b) => a.localeCompare(b, "pt-BR"));
   const lista = categoriaParam ? todos.filter((s) => s.categoria === categoriaParam) : todos;
 
@@ -72,14 +76,14 @@ export default async function Hoje({ searchParams }: { searchParams: Params }) {
               subtitulo="Preço baixo: na meta, perto do menor dos últimos 30 dias ou abaixo da média."
               vazio="Nada em preço baixo agora. Volte depois da próxima coleta."
             >
-              {comprar.map((s) => <LinhaOferta key={s.produto_id} s={s} tom="verde" />)}
+              {comprar.map((s) => <LinhaOferta key={s.produto_id} s={s} tom="verde" regras={regras} />)}
             </Secao>
             <Secao
               id="evitar" titulo="Preços altos, evitar" tom="vermelho" total={evitar.length}
               subtitulo="Acima do teto que você definiu ou bem acima da média de 30 dias."
               vazio="Nenhum preço alto no momento."
             >
-              {evitar.map((s) => <LinhaOferta key={s.produto_id} s={s} tom="vermelho" />)}
+              {evitar.map((s) => <LinhaOferta key={s.produto_id} s={s} tom="vermelho" regras={regras} />)}
             </Secao>
           </div>
 
@@ -89,7 +93,7 @@ export default async function Hoje({ searchParams }: { searchParams: Params }) {
               <p className="mt-3 text-sm text-slate-600">Nenhum produto nessa faixa.</p>
             ) : (
               <ul className="mt-2 divide-y divide-slate-100">
-                {normais.sort(porDesvio(1)).map((s) => <LinhaOferta key={s.produto_id} s={s} tom="neutro" />)}
+                {normais.sort(porDesvio(1)).map((s) => <LinhaOferta key={s.produto_id} s={s} tom="neutro" regras={regras} />)}
               </ul>
             )}
           </details>

@@ -97,7 +97,7 @@ export default async function Cesta() {
                   <dl className="mt-2 grid grid-cols-3 gap-2 border-t border-slate-100 pt-2 text-xs text-slate-600">
                     <div><dt>Subtotal</dt><dd className="font-semibold text-slate-900">{reais(l.subtotal)}</dd></div>
                     <div><dt>Cupom{l.cupom ? ` ${l.cupom}` : ""}</dt><dd className="font-semibold text-emerald-700">{l.desconto > 0 ? `− ${reais(l.desconto)}` : "—"}</dd></div>
-                    <div><dt>Frete</dt><dd className="font-semibold text-slate-900">{l.frete === 0 ? "Grátis" : reais(l.frete)}</dd></div>
+                    <div><dt>Frete{l.cupomFrete ? ` (cupom ${l.cupomFrete})` : ""}</dt><dd className="font-semibold text-slate-900">{l.frete === 0 ? "Grátis" : reais(l.frete)}</dd></div>
                   </dl>
                 </article>
               ))}
